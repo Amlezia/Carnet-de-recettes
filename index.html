@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1214);--ink:light-dark(#2a1712,#f6ecee);--mut:light-dark(#76625d,#bba7aa);--line:light-dark(#eadfdc,#3a2a2d);--card:light-dark(#ffffff,#24191b);--rasp:light-dark(#c8174f,#ff5b8c);--raspbg:light-dark(#c8174f,#8e0f39);--pist:light-dark(#6d9a1f,#a8d45a);--apri:light-dark(#e98a1d,#ffb057);--soft:light-dark(#fbf0f3,#2c1d21)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
@@ -55,6 +56,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--rasp);outline-of
 .react button svg{width:18px;height:18px;flex:none}
 .react button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
 .react .adore[aria-pressed=true]{color:var(--rasp)}.react .aime[aria-pressed=true]{color:var(--pist)}.react .bof[aria-pressed=true]{color:var(--mut)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{border:0;background:none;color:var(--mut);cursor:pointer;font:600 13px/1 inherit;padding:8px 6px;border-radius:8px}
+.acts button:hover{color:var(--rasp);background:var(--soft)}
+.confirm{display:grid;gap:8px;font-size:14px;background:var(--soft);border-radius:12px;padding:12px}
+.confirm div{display:flex;gap:8px;flex-wrap:wrap}
+.confirm button{border:0;border-radius:8px;padding:9px 12px;font:600 14px/1 inherit;cursor:pointer;background:var(--card);color:var(--ink)}
+.confirm .del{background:var(--rasp);color:#fff}
 .empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mut);grid-column:1/-1}
 .empty h2{font:700 26px/1.2 Fraunces,serif;color:var(--ink);margin:0 0 8px}
 .msg{font-size:14px;color:var(--mut);margin:0 0 12px}
@@ -98,7 +106,7 @@ label{font-size:14px;font-weight:600;display:grid;gap:5px}
 </div></main>
 
 <dialog id="dlg"><form id="f">
-  <h2>Nouvelle recette</h2>
+  <h2 id="ftitle">Nouvelle recette</h2>
   <label>Code d'ajout <span class="hint">donné par la personne qui gère le carnet</span><input id="code" type="password" autocomplete="off" required></label>
   <div class="auto">
     <h3>Remplir automatiquement</h3>
@@ -141,7 +149,7 @@ const ICON={adore:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s
 aime:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21V10l5-8c1.6 0 2.6 1.4 2.2 3L14.5 9H20c1.2 0 2.1 1.1 1.9 2.3l-1.5 8A2 2 0 0 1 18.4 21z"/></svg>',
 bof:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 14h-4V3h4zM16 3v11l-5 8c-1.6 0-2.6-1.4-2.2-3l.7-4H4c-1.2 0-2.1-1.1-1.9-2.3l1.5-8A2 2 0 0 1 5.6 3z"/></svg>'};
 const LAB={adore:"J'adore",aime:"J'aime",bof:"J'aime pas"};
-let items=[],filt='tout',mine=store.get('mesReactions')||{};
+let items=[],filt='tout',editing=null,confirmId=null,mine=store.get('mesReactions')||{};
 const total=r=>(r.prep||0)+(r.cuisson||0)+(r.repos||0);
 const score=r=>r.adore*2+r.aime-r.bof;
 
@@ -172,6 +180,7 @@ function render(){
       ${lien||igs.length?`<div class="links">${lien?`<a href="${esc(lien)}" target="_blank" rel="noopener">Voir la recette ↗</a>`:''}${igs.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">Vidéo Instagram${igs.length>1?' '+(i+1):''} ↗</a>`).join('')}</div>`:''}
       ${r.notes?`<p class="notes">${esc(r.notes)}</p>`:''}
       <div class="react">${['adore','aime','bof'].map(k=>`<button class="${k}" data-r="${k}" aria-pressed="${me===k}">${ICON[k]}<span>${LAB[k]}</span><small>${r[k]||''}</small></button>`).join('')}</div>
+      ${confirmId===r.id?`<div class="confirm"><b>Supprimer cette recette ?</b><input type="password" class="dcode" placeholder="Code d'ajout" value="${esc(store.get('codeAjout')||'')}"><div><button class="del" data-a="del">Supprimer</button><button data-a="no">Annuler</button></div></div>`:`<div class="acts"><button data-a="edit">Modifier</button><button data-a="ask">Supprimer</button></div>`}
     </article>`}).join('');
 }
 
@@ -183,6 +192,21 @@ async function load(){
 
 let busy=false;
 $('grid').onclick=async e=>{
+  const a=e.target.closest('[data-a]');
+  if(a){
+    const id=a.closest('.card').dataset.id,r=items.find(x=>x.id===id);if(!r)return;
+    const k=a.dataset.a;
+    if(k==='edit')openForm(r);
+    if(k==='ask'){confirmId=id;render()}
+    if(k==='no'){confirmId=null;render()}
+    if(k==='del'){
+      const code=a.closest('.confirm').querySelector('.dcode').value;
+      a.disabled=true;
+      try{await api({action:'delete',code,id});store.set('codeAjout',code);confirmId=null;await load()}
+      catch(err2){say('Suppression impossible : '+err2.message);a.disabled=false}
+    }
+    return;
+  }
   const b=e.target.closest('[data-r]');if(!b||busy)return;
   const id=b.closest('.card').dataset.id,r=items.find(x=>x.id===id);if(!r)return;
   const k=b.dataset.r,from=mine[id]||'',to=from===k?'':k;
@@ -195,7 +219,18 @@ $('grid').onclick=async e=>{
 };
 
 const err=t=>{$('ferr').textContent=t;$('ferr').hidden=!t};
-$('addBtn').onclick=()=>{$('f').reset();err('');$('ainfo').hidden=true;$('code').value=store.get('codeAjout')||'';$('dlg').showModal()};
+function openForm(r){
+  $('f').reset();err('');$('ainfo').hidden=true;$('code').value=store.get('codeAjout')||'';
+  editing=r?r.id:null;$('ftitle').textContent=r?'Modifier la recette':'Nouvelle recette';
+  document.querySelector('.auto').hidden=!!r;
+  if(r){
+    $('titre').value=r.titre;document.querySelector(`input[name=type][value=${r.type}]`).checked=true;
+    $('lien').value=r.lien||'';$('ig').value=r.instagram.join('\n');$('prix').value=r.prix??'';$('pers').value=r.personnes??'';
+    $('prep').value=r.prep||'';$('cuis').value=r.cuisson||'';$('repos').value=r.repos||'';$('notes').value=r.notes||'';
+  }
+  $('dlg').showModal();
+}
+$('addBtn').onclick=()=>openForm(null);
 $('cancel').onclick=()=>$('dlg').close();
 
 const toB64=file=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(file)});
@@ -227,7 +262,7 @@ $('f').addEventListener('submit',async e=>{
   const recipe={titre:$('titre').value.trim(),type:document.querySelector('input[name=type]:checked').value,lien:$('lien').value.trim(),instagram:igs,
     prix:num($('prix').value),personnes:num($('pers').value),prep:num($('prep').value)||0,cuisson:num($('cuis').value)||0,repos:num($('repos').value)||0,notes:$('notes').value.trim()};
   $('save').disabled=true;
-  try{await api({action:'add',code:$('code').value,recipe});store.set('codeAjout',$('code').value);$('dlg').close();await load()}
+  try{await api(editing?{action:'update',code:$('code').value,id:editing,recipe}:{action:'add',code:$('code').value,recipe});store.set('codeAjout',$('code').value);$('dlg').close();await load()}
   catch(e2){err("L'enregistrement a échoué : "+e2.message)}
   $('save').disabled=false;
 });
