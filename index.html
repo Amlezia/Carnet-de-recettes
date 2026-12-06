@@ -111,7 +111,7 @@ label{font-size:14px;font-weight:600;display:grid;gap:5px}
   <div class="auto">
     <h3>Remplir automatiquement</h3>
     <label>Légende ou texte de la recette<textarea id="atext" rows="3" placeholder="Colle ici la description du reel ou le texte de la recette"></textarea></label>
-    <label>Ou la vidéo <span class="hint">fichier de moins de 14 Mo</span><input id="avideo" type="file" accept="video/*"></label>
+    <label>Ou la vidéo <span class="hint">jusqu'à 1 Go</span><input id="avideo" type="file" accept="video/*"></label>
     <div class="fbtn" style="justify-content:flex-start"><button class="btn" type="button" id="autoBtn">Analyser avec l'IA</button></div>
     <p class="info" id="ainfo" hidden></p>
   </div>
@@ -135,7 +135,7 @@ label{font-size:14px;font-weight:600;display:grid;gap:5px}
 
 <script>
 // ⬇️ Colle ici l'URL de ton déploiement Apps Script (elle finit par /exec)
-const API_URL = "https://script.google.com/macros/s/AKfycbzyuC8rLLVR0hG0w_mgtzFi57GeCy5_TFzW0gtjzF024j4nf5hZeZjMGkIMe37VYsl3/exec";
+const API_URL = "COLLE_ICI_L_URL_APPS_SCRIPT";
 
 {
 const $=id=>document.getElementById(id);
@@ -238,11 +238,23 @@ $('autoBtn').onclick=async()=>{
   err('');const text=$('atext').value.trim(),file=$('avideo').files[0];
   if(!$('code').value){err("Entre d'abord le code d'ajout.");return}
   if(!text&&!file){err('Colle une légende ou choisis une vidéo.');return}
-  if(file&&file.size>14e6){err('La vidéo fait plus de 14 Mo : prends un extrait plus court ou colle la légende.');return}
+  if(file&&file.size>1e9){err('La vidéo fait plus de 1 Go : prends un extrait plus court ou colle la légende.');return}
   const b=$('autoBtn');b.disabled=true;b.textContent='Analyse en cours…';$('ainfo').hidden=true;
+  const code=$('code').value;
   try{
-    const body={action:'extract',code:$('code').value,text};
-    if(file){body.video=await toB64(file);body.mimeType=file.type||'video/mp4'}
+    const body={action:'extract',code,text};
+    if(file){
+      const mimeType=file.type||'video/mp4';
+      const up=await api({action:'startUpload',code,size:file.size,mimeType});
+      let done;
+      for(let off=0;off<file.size;off+=up.chunk){
+        const end=Math.min(off+up.chunk,file.size),last=end>=file.size;
+        b.textContent='Envoi de la vidéo… '+Math.round(end/file.size*100)+' %';
+        done=await api({action:'chunk',code,token:up.token,offset:off,last,data:await toB64(file.slice(off,end))});
+      }
+      b.textContent='Analyse de la vidéo…';
+      Object.assign(body,{fileName:done.fileName,fileUri:done.fileUri,mimeType:done.mimeType||mimeType});
+    }
     const {recipe:x}=await api(body);store.set('codeAjout',$('code').value);
     $('titre').value=x.titre||'';document.querySelector(`input[name=type][value=${x.type==='sale'?'sale':'sucre'}]`).checked=true;
     $('prix').value=x.prix??'';$('pers').value=x.personnes??'';$('prep').value=x.prep??'';$('cuis').value=x.cuisson??'';$('repos').value=x.repos??'';
