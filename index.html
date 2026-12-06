@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet de recettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1214);--ink:light-dark(#2a1712,#f6ecee);--mut:light-dark(#76625d,#bba7aa);--line:light-dark(#eadfdc,#3a2a2d);--card:light-dark(#ffffff,#24191b);--rasp:light-dark(#c8174f,#ff5b8c);--raspbg:light-dark(#c8174f,#8e0f39);--pist:light-dark(#6d9a1f,#a8d45a);--apri:light-dark(#e98a1d,#ffb057);--soft:light-dark(#fbf0f3,#2c1d21)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--raspbg);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font:800 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.hero p{margin:8px 0 0;opacity:.9;max-width:46ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 16px;min-width:88px}
+.stat b{display:block;font:800 28px/1.1 Fraunces,serif}
+.stat span{font-size:13px;opacity:.9}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px/1 inherit;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:16px/1.3 inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rasp);outline-offset:1px;border-color:transparent}
+.tools .q{flex:1 1 200px}
+.tools select{width:auto}
+.add{margin-left:auto;background:var(--rasp);color:#fff;border:0;border-radius:999px;font:700 15px/1 inherit;padding:13px 20px;cursor:pointer;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:-8px 0 18px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.card h3{font:700 22px/1.15 Fraunces,serif;margin:0;overflow-wrap:anywhere}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tag.sucre{background:color-mix(in srgb,var(--rasp) 14%,transparent);color:var(--rasp)}
+.tag.sale{background:color-mix(in srgb,var(--pist) 18%,transparent);color:var(--pist)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.facts div{font-size:13px;color:var(--mut)}
+.facts b{display:block;font-size:16px;color:var(--ink);white-space:nowrap}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar span{height:100%}
+.p{background:var(--rasp)}.c{background:var(--apri)}.r{background:var(--pist)}
+.tparts{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.tparts span{white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px}
+.links a:hover{border-color:var(--rasp);color:var(--rasp)}
+.notes{font-size:14px;color:var(--mut);margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.react{display:flex;gap:6px;margin-top:auto;border-top:1.5px dashed var(--line);padding-top:12px}
+.react button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:12px;padding:9px 6px;font:600 14px/1 inherit;cursor:pointer;min-height:44px}
+.react button svg{width:18px;height:18px;flex:none}
+.react button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.react .adore[aria-pressed=true]{color:var(--rasp)}.react .aime[aria-pressed=true]{color:var(--pist)}.react .bof[aria-pressed=true]{color:var(--mut)}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mut);grid-column:1/-1}
+.empty h2{font:700 26px/1.2 Fraunces,serif;color:var(--ink);margin:0 0 8px}
+.msg{font-size:14px;color:var(--mut);margin:0 0 12px}
+dialog{border:0;border-radius:20px;padding:0;width:min(660px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(30,10,15,.45)}
+form{padding:22px;display:grid;gap:14px}
+form h2{font:700 26px/1.1 Fraunces,serif;margin:0}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.hint{font-weight:400;color:var(--mut);font-size:13px}
+.auto{background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:12px}
+.auto h3{margin:0;font-size:17px}
+.radio{display:flex;gap:8px}
+.radio label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.radio input{width:auto}
+.btn{border-radius:999px;font:700 15px/1 inherit;padding:12px 20px;cursor:pointer;border:1.5px solid var(--line);background:none;color:var(--ink)}
+.btn.ok{background:var(--rasp);color:#fff;border-color:var(--rasp)}
+.btn:disabled{opacity:.6;cursor:wait}
+.fbtn{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--rasp);font-size:14px;margin:0}
+.info{color:var(--pist);font-size:14px;margin:0}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.add{margin-left:0;flex:1 1 100%}.tools select{flex:1}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div><h1>Carnet de recettes</h1><p>Nos recettes préférées avec le temps, le prix et les portions. Réagis à celles que tu as testées.</p></div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="tools">
+    <div class="seg" id="filt"><button data-f="tout" aria-pressed="true">Tout</button><button data-f="sucre" aria-pressed="false">Sucré</button><button data-f="sale" aria-pressed="false">Salé</button></div>
+    <input class="q" id="q" type="search" placeholder="Chercher une recette…">
+    <select id="sort" aria-label="Trier"><option value="recent">Plus récentes</option><option value="aimees">Plus aimées</option><option value="rapides">Plus rapides</option><option value="prix">Moins chères</option></select>
+    <button class="add" id="addBtn">+ Ajouter une recette</button>
+  </div>
+  <div class="legend"><span><i class="p"></i>Préparation</span><span><i class="c"></i>Cuisson</span><span><i class="r"></i>Repos</span><span>Barres à la même échelle pour comparer</span></div>
+  <p class="msg" id="msg">Chargement des recettes…</p>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<dialog id="dlg"><form id="f">
+  <h2>Nouvelle recette</h2>
+  <label>Code d'ajout <span class="hint">donné par la personne qui gère le carnet</span><input id="code" type="password" autocomplete="off" required></label>
+  <div class="auto">
+    <h3>Remplir automatiquement</h3>
+    <label>Légende ou texte de la recette<textarea id="atext" rows="3" placeholder="Colle ici la description du reel ou le texte de la recette"></textarea></label>
+    <label>Ou la vidéo <span class="hint">fichier de moins de 14 Mo</span><input id="avideo" type="file" accept="video/*"></label>
+    <div class="fbtn" style="justify-content:flex-start"><button class="btn" type="button" id="autoBtn">Analyser avec l'IA</button></div>
+    <p class="info" id="ainfo" hidden></p>
+  </div>
+  <label>Nom de la recette<input id="titre" maxlength="150" placeholder="ex. Tarte au citron meringuée"></label>
+  <div class="radio" role="radiogroup" aria-label="Type"><label><input type="radio" name="type" value="sucre" checked>Sucré</label><label><input type="radio" name="type" value="sale">Salé</label></div>
+  <label>Lien de la recette <span class="hint">facultatif</span><input id="lien" type="url" placeholder="https://…"></label>
+  <label>Vidéos Instagram <span class="hint">un lien par ligne</span><textarea id="ig" rows="2" placeholder="https://www.instagram.com/reel/…"></textarea></label>
+  <div class="row">
+    <label>Prix total (€)<input id="prix" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label>Pour combien <span class="hint">personnes</span><input id="pers" type="number" min="1" step="1" inputmode="numeric"></label>
+  </div>
+  <div class="row">
+    <label>Préparation <span class="hint">min</span><input id="prep" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label>Cuisson <span class="hint">min</span><input id="cuis" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label>Repos <span class="hint">min</span><input id="repos" type="number" min="0" step="1" inputmode="numeric"></label>
+  </div>
+  <label>Notes et ingrédients<textarea id="notes" rows="4" maxlength="2000"></textarea></label>
+  <p class="err" id="ferr" hidden></p>
+  <div class="fbtn"><button class="btn" type="button" id="cancel">Annuler</button><button class="btn ok" type="submit" id="save">Enregistrer</button></div>
+</form></dialog>
+
+<script>
+// ⬇️ Colle ici l'URL de ton déploiement Apps Script (elle finit par /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbzyuC8rLLVR0hG0w_mgtzFi57GeCy5_TFzW0gtjzF024j4nf5hZeZjMGkIMe37VYsl3/exec";
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>{try{const x=new URL(String(u).trim());return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>=0?n:null};
+const fmtT=m=>{if(!m)return '0 min';const h=Math.floor(m/60),r=Math.round(m%60);return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):r+' min'};
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ICON={adore:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.6 1.2 5.5 3.3C13.9 6.2 15.5 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>',
+aime:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21V10l5-8c1.6 0 2.6 1.4 2.2 3L14.5 9H20c1.2 0 2.1 1.1 1.9 2.3l-1.5 8A2 2 0 0 1 18.4 21z"/></svg>',
+bof:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 14h-4V3h4zM16 3v11l-5 8c-1.6 0-2.6-1.4-2.2-3l.7-4H4c-1.2 0-2.1-1.1-1.9-2.3l1.5-8A2 2 0 0 1 5.6 3z"/></svg>'};
+const LAB={adore:"J'adore",aime:"J'aime",bof:"J'aime pas"};
+let items=[],filt='tout',mine=store.get('mesReactions')||{};
+const total=r=>(r.prep||0)+(r.cuisson||0)+(r.repos||0);
+const score=r=>r.adore*2+r.aime-r.bof;
+
+async function api(body){
+  const res=await fetch(API_URL,body?{method:'POST',body:JSON.stringify(body)}:{});
+  const d=await res.json();if(!d.ok)throw new Error(d.error||'Erreur');return d;
+}
+function say(t){$('msg').hidden=!t;$('msg').textContent=t||''}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
+  const list=items.filter(r=>(filt==='tout'||r.type===filt)&&(!q||r.titre.toLowerCase().includes(q)));
+  const by={recent:(a,b)=>b.ligne-a.ligne,aimees:(a,b)=>score(b)-score(a),rapides:(a,b)=>(total(a)||1e9)-(total(b)||1e9),prix:(a,b)=>(a.prix??1e9)-(b.prix??1e9)};
+  list.sort(by[s]);
+  const max=Math.max(1,...items.map(total));
+  $('stats').innerHTML=`<div class="stat"><b>${items.length}</b><span>recettes</span></div><div class="stat"><b>${items.filter(r=>r.type==='sucre').length}</b><span>sucrées</span></div><div class="stat"><b>${items.filter(r=>r.type==='sale').length}</b><span>salées</span></div>`;
+  if(!items.length){$('grid').innerHTML='<div class="empty"><h2>Le carnet est vide</h2><p>Ajoute la première recette avec « Ajouter une recette ».</p></div>';return}
+  if(!list.length){$('grid').innerHTML='<div class="empty"><p>Aucune recette ne correspond.</p></div>';return}
+  $('grid').innerHTML=list.map(r=>{
+    const t=total(r),me=mine[r.id]||'',pp=r.prix!=null&&r.personnes?eur(r.prix/r.personnes)+' / pers.':'';
+    const lien=safe(r.lien),igs=r.instagram.map(safe).filter(Boolean);
+    const seg=(v,k)=>v?`<span class="${k}" style="width:${v/max*100}%"></span>`:'';
+    return `<article class="card" data-id="${esc(r.id)}">
+      <div class="top"><h3>${esc(r.titre)}</h3><span class="tag ${r.type}">${r.type==='sale'?'Salé':'Sucré'}</span></div>
+      <div class="facts"><div>Prix<b>${r.prix!=null?esc(eur(r.prix)):'—'}</b>${esc(pp)}</div><div>Pour<b>${r.personnes?esc(r.personnes)+' pers.':'—'}</b></div><div>Total<b>${t?esc(fmtT(t)):'—'}</b></div></div>
+      <div><div class="bar" role="img" aria-label="Temps total ${esc(fmtT(t))}">${seg(r.prep,'p')}${seg(r.cuisson,'c')}${seg(r.repos,'r')}</div>
+        <div class="tparts"><span>Prépa ${esc(fmtT(r.prep))}</span><span>Cuisson ${esc(fmtT(r.cuisson))}</span>${r.repos?`<span>Repos ${esc(fmtT(r.repos))}</span>`:''}</div></div>
+      ${lien||igs.length?`<div class="links">${lien?`<a href="${esc(lien)}" target="_blank" rel="noopener">Voir la recette ↗</a>`:''}${igs.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">Vidéo Instagram${igs.length>1?' '+(i+1):''} ↗</a>`).join('')}</div>`:''}
+      ${r.notes?`<p class="notes">${esc(r.notes)}</p>`:''}
+      <div class="react">${['adore','aime','bof'].map(k=>`<button class="${k}" data-r="${k}" aria-pressed="${me===k}">${ICON[k]}<span>${LAB[k]}</span><small>${r[k]||''}</small></button>`).join('')}</div>
+    </article>`}).join('');
+}
+
+async function load(){
+  if(API_URL.indexOf('https://')!==0){say("Il manque l'adresse de l'API : colle l'URL Apps Script dans API_URL en haut du script.");return}
+  try{const d=await api();items=d.recipes;say('');render()}
+  catch(e){say('Impossible de charger les recettes : '+e.message)}
+}
+
+let busy=false;
+$('grid').onclick=async e=>{
+  const b=e.target.closest('[data-r]');if(!b||busy)return;
+  const id=b.closest('.card').dataset.id,r=items.find(x=>x.id===id);if(!r)return;
+  const k=b.dataset.r,from=mine[id]||'',to=from===k?'':k;
+  busy=true;
+  if(from)r[from]=Math.max(0,r[from]-1);if(to)r[to]++;
+  mine[id]=to;store.set('mesReactions',mine);render();
+  try{const d=await api({action:'react',id,from,to});r.adore=d.adore;r.aime=d.aime;r.bof=d.bof}
+  catch(err){mine[id]=from;store.set('mesReactions',mine);say('Réaction non enregistrée : '+err.message);await load()}
+  busy=false;render();
+};
+
+const err=t=>{$('ferr').textContent=t;$('ferr').hidden=!t};
+$('addBtn').onclick=()=>{$('f').reset();err('');$('ainfo').hidden=true;$('code').value=store.get('codeAjout')||'';$('dlg').showModal()};
+$('cancel').onclick=()=>$('dlg').close();
+
+const toB64=file=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(file)});
+$('autoBtn').onclick=async()=>{
+  err('');const text=$('atext').value.trim(),file=$('avideo').files[0];
+  if(!$('code').value){err("Entre d'abord le code d'ajout.");return}
+  if(!text&&!file){err('Colle une légende ou choisis une vidéo.');return}
+  if(file&&file.size>14e6){err('La vidéo fait plus de 14 Mo : prends un extrait plus court ou colle la légende.');return}
+  const b=$('autoBtn');b.disabled=true;b.textContent='Analyse en cours…';$('ainfo').hidden=true;
+  try{
+    const body={action:'extract',code:$('code').value,text};
+    if(file){body.video=await toB64(file);body.mimeType=file.type||'video/mp4'}
+    const {recipe:x}=await api(body);store.set('codeAjout',$('code').value);
+    $('titre').value=x.titre||'';document.querySelector(`input[name=type][value=${x.type==='sale'?'sale':'sucre'}]`).checked=true;
+    $('prix').value=x.prix??'';$('pers').value=x.personnes??'';$('prep').value=x.prep??'';$('cuis').value=x.cuisson??'';$('repos').value=x.repos??'';
+    const ing=Array.isArray(x.ingredients)&&x.ingredients.length?'Ingrédients :\n- '+x.ingredients.join('\n- '):'';
+    $('notes').value=[x.prixEstime&&x.prix!=null?'Prix estimé par l\'IA.':'',x.notes||'',ing].filter(Boolean).join('\n');
+    $('ainfo').textContent='Formulaire rempli. Vérifie les infos, ajoute le lien de la vidéo puis enregistre.';$('ainfo').hidden=false;
+  }catch(e){err("L'analyse a échoué : "+e.message)}
+  b.disabled=false;b.textContent="Analyser avec l'IA";
+};
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();err('');
+  if(!$('titre').value.trim()){err('Donne un nom à la recette.');return}
+  const igs=$('ig').value.split(/\s+/).filter(Boolean);
+  if($('lien').value&&!safe($('lien').value)){err('Le lien de la recette doit commencer par https://');return}
+  if(igs.some(u=>!safe(u))){err('Un lien Instagram doit commencer par https://');return}
+  const recipe={titre:$('titre').value.trim(),type:document.querySelector('input[name=type]:checked').value,lien:$('lien').value.trim(),instagram:igs,
+    prix:num($('prix').value),personnes:num($('pers').value),prep:num($('prep').value)||0,cuisson:num($('cuis').value)||0,repos:num($('repos').value)||0,notes:$('notes').value.trim()};
+  $('save').disabled=true;
+  try{await api({action:'add',code:$('code').value,recipe});store.set('codeAjout',$('code').value);$('dlg').close();await load()}
+  catch(e2){err("L'enregistrement a échoué : "+e2.message)}
+  $('save').disabled=false;
+});
+$('filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;[...$('filt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+$('q').oninput=render;$('sort').onchange=render;
+load();
+}
+</script>
+</body>
+</html>
